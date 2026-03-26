@@ -1,0 +1,63 @@
+#!/bin/bash
+
+# Vibe Inspector session-start hook
+# Injects timeline overview into AI context at session start
+
+INSPECTOR_DIR=""
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+
+if [ -d ".inspector" ]; then
+  INSPECTOR_DIR=".inspector"
+elif [ -d "$(git rev-parse --show-toplevel 2>/dev/null)/.inspector" ]; then
+  INSPECTOR_DIR="$(git rev-parse --show-toplevel)/.inspector"
+fi
+
+if [ -z "$INSPECTOR_DIR" ] || [ ! -f "$INSPECTOR_DIR/index/timeline.json" ]; then
+  exit 0
+fi
+
+TIMELINE=$(cat "$INSPECTOR_DIR/index/timeline.json" 2>/dev/null)
+if [ -z "$TIMELINE" ]; then
+  exit 0
+fi
+
+PROJECT=$(echo "$TIMELINE" | python3 -c "import sys,json; print(json.load(sys.stdin).get('project','unknown'))" 2>/dev/null || echo "unknown")
+TOTAL_COMMITS=$(echo "$TIMELINE" | python3 -c "import sys,json; print(json.load(sys.stdin).get('total_commits',0))" 2>/dev/null || echo "0")
+TOTAL_SESSIONS=$(echo "$TIMELINE" | python3 -c "import sys,json; print(json.load(sys.stdin).get('total_sessions',0))" 2>/dev/null || echo "0")
+
+PERIODS=$(echo "$TIMELINE" | python3 -c "
+import sys, json
+data = json.load(sys.stdin)
+for t in data.get('timeline', []):
+    print(f\"- {t['period']}: {t['summary']} ({t['key_decisions']}个关键决策, {t['commits']}次提交)\")
+" 2>/dev/null || echo "")
+
+CONSTRAINTS=$(echo "$TIMELINE" | python3 -c "
+import sys, json
+data = json.load(sys.stdin)
+cs = data.get('active_constraints', [])
+if cs:
+    print(' | '.join(cs))
+" 2>/dev/null || echo "")
+
+CONTEXT="[Vibe Inspector] 项目 ${PROJECT} 的开发历程概览 (${TOTAL_COMMITS}次提交, ${TOTAL_SESSIONS}次会话):
+${PERIODS}"
+
+if [ -n "$CONSTRAINTS" ]; then
+  CONTEXT="${CONTEXT}
+活跃约束: ${CONSTRAINTS}"
+fi
+
+CONTEXT="${CONTEXT}
+→ 读取 .inspector/index/topics/<topic>.json 查看主题详情
+→ 读取 .inspector/index/impact-graph.json 查看影响点分析"
+
+if [ -n "$CURSOR_PLUGIN_ROOT" ]; then
+  ESCAPED=$(echo "$CONTEXT" | python3 -c "import sys,json; print(json.dumps(sys.stdin.read().strip()))" 2>/dev/null)
+  echo "{\"hookSpecificOutput\": ${ESCAPED}}"
+elif [ -n "$CLAUDE_PLUGIN_ROOT" ]; then
+  ESCAPED=$(echo "$CONTEXT" | python3 -c "import sys,json; print(json.dumps(sys.stdin.read().strip()))" 2>/dev/null)
+  echo "{\"additional_context\": ${ESCAPED}}"
+else
+  echo "$CONTEXT"
+fi

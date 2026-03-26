@@ -1,0 +1,19 @@
+{
+  "name": "vibe-inspector",
+  "displayName": "Vibe Inspector",
+  "description": "双轨制 AI 代码监察员 -- 让 AI 拥有可溯源的工程记忆",
+  "version": "0.1.0",
+  "author": {
+    "name": "Vibe Inspector Team"
+  },
+  "homepage": "https://github.com/vibe-inspector/vibe-inspector",
+  "repository": "https://github.com/vibe-inspector/vibe-inspector",
+  "license": "MIT",
+  "keywords": [
+    "inspector", "git", "traceability", "context",
+    "impact-analysis", "memory", "ai-coding"
+  ],
+  "skills": "./skills/",
+  "commands": "./commands/",
+  "hooks": "./hooks/hooks-cursor.json"
+}

@@ -1,0 +1,41 @@
+{
+  "name": "vibe-inspector",
+  "version": "0.1.0",
+  "description": "双轨制 AI 代码监察员 -- 让 AI 拥有可溯源的工程记忆",
+  "type": "module",
+  "bin": {
+    "inspector": "./dist/cli/index.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "lint": "eslint src/",
+    "test": "node --test dist/**/*.test.js"
+  },
+  "keywords": [
+    "inspector",
+    "git",
+    "traceability",
+    "context",
+    "impact-analysis",
+    "memory",
+    "ai-coding"
+  ],
+  "author": "Vibe Inspector Team",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/vibe-inspector/vibe-inspector"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "commander": "^13.1.0",
+    "simple-git": "^3.27.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.0",
+    "typescript": "^5.7.0"
+  }
+}
