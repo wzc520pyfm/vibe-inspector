@@ -7,11 +7,23 @@
     "inspector": "./dist/cli/index.js",
     "inspector-mcp": "./dist/mcp/server.js"
   },
+  "files": [
+    "dist/",
+    "skills/",
+    "hooks/",
+    "commands/",
+    ".claude-plugin/",
+    ".cursor-plugin/",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
   "scripts": {
     "build": "tsc",
     "dev": "tsc --watch",
     "lint": "eslint src/",
-    "test": "node --test dist/**/*.test.js"
+    "test": "node --test dist/**/*.test.js",
+    "prepublishOnly": "npm run build"
   },
   "keywords": [
     "inspector",
