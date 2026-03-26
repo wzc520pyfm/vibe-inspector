@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.2.0] - 2026-03-26
+
+### Added
+
+- MCP Server 模式：通过 stdio 暴露 5 个工具（timeline/topic/impact/detail/capture）
+- LLM 意图提取器：支持 OpenAI 和 Anthropic，从对话文本中提取结构化意图/决策/约束
+- 跨平台 polyglot hook 脚本（run-hook.cmd），支持 Windows Git Bash 和 WSL
+- enrich 和 capture 命令自动更新 bridge.json 桥接映射
+- inspector-mcp 可执行入口
+
 ## [0.1.0] - 2026-03-26
 
 ### Added

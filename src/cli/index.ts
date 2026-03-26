@@ -27,6 +27,8 @@ import {
   createSessionId,
   createEmptySession,
   saveSession,
+  loadBridge,
+  saveBridge,
 } from '../lib/index.js';
 
 const program = new Command();
@@ -217,6 +219,9 @@ program
     }
 
     await saveSession(projectRoot, session);
+    const bridge = await loadBridge(projectRoot);
+    bridge.session_to_commits[sessionId] = [];
+    await saveBridge(projectRoot, bridge);
     console.log(`会话已捕获: ${sessionId}`);
     console.log(`编辑 .inspector/sessions/${sessionId}.json 以添加更多信息。`);
   });
@@ -274,6 +279,19 @@ program
       const meta = enrichCommit(raw);
       await saveCommitMeta(projectRoot, meta);
       await updateImpactGraph(projectRoot, meta);
+
+      const bridge = await loadBridge(projectRoot);
+      if (!bridge.commit_to_sessions[meta.commit_hash]) {
+        bridge.commit_to_sessions[meta.commit_hash] = [];
+      }
+      if (meta.session_id) {
+        bridge.commit_to_sessions[meta.commit_hash].push(meta.session_id);
+        if (!bridge.session_to_commits[meta.session_id]) {
+          bridge.session_to_commits[meta.session_id] = [];
+        }
+        bridge.session_to_commits[meta.session_id].push(meta.commit_hash);
+      }
+      await saveBridge(projectRoot, bridge);
 
       console.log(`已增强提交: ${meta.commit_hash.substring(0, 7)}`);
       console.log(`  意图: ${meta.intent.summary}`);

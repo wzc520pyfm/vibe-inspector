@@ -4,7 +4,8 @@
   "description": "双轨制 AI 代码监察员 -- 让 AI 拥有可溯源的工程记忆",
   "type": "module",
   "bin": {
-    "inspector": "./dist/cli/index.js"
+    "inspector": "./dist/cli/index.js",
+    "inspector-mcp": "./dist/mcp/server.js"
   },
   "scripts": {
     "build": "tsc",
@@ -31,8 +32,10 @@
     "node": ">=18.0.0"
   },
   "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.28.0",
     "commander": "^13.1.0",
-    "simple-git": "^3.27.0"
+    "simple-git": "^3.27.0",
+    "zod": "^4.3.6"
   },
   "devDependencies": {
     "@types/node": "^22.13.0",
