@@ -326,4 +326,8 @@ fi
   }
 }
 
-program.parse();
+if (process.argv.includes('--mcp')) {
+  import('../mcp/server.js').catch(console.error);
+} else {
+  program.parse();
+}

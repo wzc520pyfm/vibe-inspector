@@ -4,6 +4,7 @@
   "description": "双轨制 AI 代码监察员 -- 让 AI 拥有可溯源的工程记忆",
   "type": "module",
   "bin": {
+    "vibe-inspector": "./dist/cli/index.js",
     "inspector": "./dist/cli/index.js",
     "inspector-mcp": "./dist/mcp/server.js"
   },

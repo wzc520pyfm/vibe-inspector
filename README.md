@@ -35,7 +35,18 @@ npm link
 
 ### 方式三：作为 MCP Server 接入 AI 工具
 
-在 Claude Desktop、Cursor 或其他 MCP 兼容工具中配置：
+无需全局安装，直接在 Cursor 或 Claude Desktop 中配置即可。`npx` 会自动下载并运行。
+
+**Cursor** (Settings > MCP Servers，添加一条)：
+
+```json
+{
+  "vibe-inspector": {
+    "command": "npx",
+    "args": ["-y", "vibe-inspector", "--mcp"]
+  }
+}
+```
 
 **Claude Desktop** (`~/.claude/claude_desktop_config.json`)：
 
@@ -43,29 +54,14 @@ npm link
 {
   "mcpServers": {
     "vibe-inspector": {
-      "command": "inspector-mcp",
-      "env": {
-        "INSPECTOR_PROJECT_ROOT": "/你的项目路径"
-      }
+      "command": "npx",
+      "args": ["-y", "vibe-inspector", "--mcp"]
     }
   }
 }
 ```
 
-**Cursor** (Settings > MCP Servers)：
-
-```json
-{
-  "vibe-inspector": {
-    "command": "inspector-mcp",
-    "env": {
-      "INSPECTOR_PROJECT_ROOT": "/你的项目路径"
-    }
-  }
-}
-```
-
-配置后 AI 将获得 5 个工具：`inspector_timeline`、`inspector_topic`、`inspector_impact`、`inspector_detail`、`inspector_capture`。
+无需配置项目路径，Inspector 自动使用当前工作区目录。配置后 AI 即获得 5 个工具：`inspector_timeline`、`inspector_topic`、`inspector_impact`、`inspector_detail`、`inspector_capture`。
 
 ### 方式四：作为 Claude/Cursor Plugin（即将推出）
 

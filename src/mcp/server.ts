@@ -16,7 +16,9 @@ import {
   listTopics,
 } from '../lib/index.js';
 
-const PROJECT_ROOT = process.env.INSPECTOR_PROJECT_ROOT || process.cwd();
+function resolveProjectRoot(): string {
+  return process.env.INSPECTOR_PROJECT_ROOT || process.cwd();
+}
 
 const server = new McpServer({
   name: 'vibe-inspector',
@@ -28,10 +30,11 @@ server.tool(
   'Query project development timeline overview. Returns monthly summaries, key decisions count, and active constraints. Use at session start to understand project history.',
   { period: z.string().optional().describe('Filter by time period, e.g. "2026-03"') },
   async ({ period }) => {
-    if (!(await isInitialized(PROJECT_ROOT))) {
+    const root = resolveProjectRoot();
+    if (!(await isInitialized(root))) {
       return { content: [{ type: 'text', text: 'Inspector 未初始化。运行 `inspector init` 开始。' }] };
     }
-    const timeline = await queryTimeline(PROJECT_ROOT, period);
+    const timeline = await queryTimeline(root, period);
     return { content: [{ type: 'text', text: formatTimelineForAI(timeline) }] };
   },
 );
@@ -41,12 +44,13 @@ server.tool(
   'Query topic index for a specific domain or file. Returns historical decisions, failed attempts, constraints, and milestones related to the topic.',
   { topic: z.string().describe('Topic name (e.g. "auth") or file path (e.g. "src/auth/login.ts")') },
   async ({ topic }) => {
-    if (!(await isInitialized(PROJECT_ROOT))) {
+    const root = resolveProjectRoot();
+    if (!(await isInitialized(root))) {
       return { content: [{ type: 'text', text: 'Inspector 未初始化。' }] };
     }
-    const result = await queryTopic(PROJECT_ROOT, topic);
+    const result = await queryTopic(root, topic);
     if (!result) {
-      const topics = await listTopics(PROJECT_ROOT);
+      const topics = await listTopics(root);
       const hint = topics.length > 0
         ? `可用主题: ${topics.join(', ')}`
         : '暂无主题索引。';
@@ -61,10 +65,11 @@ server.tool(
   'Analyze impact points for a file before modification. Returns co-change files, active constraints, failed attempt memories, and risk level. ALWAYS use before modifying code.',
   { file: z.string().describe('File path to analyze, e.g. "src/auth/login.ts"') },
   async ({ file }) => {
-    if (!(await isInitialized(PROJECT_ROOT))) {
+    const root = resolveProjectRoot();
+    if (!(await isInitialized(root))) {
       return { content: [{ type: 'text', text: 'Inspector 未初始化。' }] };
     }
-    const result = await queryImpact(PROJECT_ROOT, file);
+    const result = await queryImpact(root, file);
     return { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }] };
   },
 );
@@ -74,10 +79,11 @@ server.tool(
   'Read full record for a session or commit. Use when topic index summaries are insufficient and you need complete context about a decision or change.',
   { ref: z.string().describe('Reference: session ID, commit hash, or path like "sessions/abc123.json"') },
   async ({ ref }) => {
-    if (!(await isInitialized(PROJECT_ROOT))) {
+    const root = resolveProjectRoot();
+    if (!(await isInitialized(root))) {
       return { content: [{ type: 'text', text: 'Inspector 未初始化。' }] };
     }
-    const result = await queryDetail(PROJECT_ROOT, ref);
+    const result = await queryDetail(root, ref);
     if (!result) {
       return { content: [{ type: 'text', text: `未找到记录: ${ref}` }] };
     }
@@ -96,7 +102,8 @@ server.tool(
     files: z.array(z.string()).optional().describe('Files touched in this session'),
   },
   async ({ summary, motivation, decisions, constraints, files }) => {
-    if (!(await isInitialized(PROJECT_ROOT))) {
+    const root = resolveProjectRoot();
+    if (!(await isInitialized(root))) {
       return { content: [{ type: 'text', text: 'Inspector 未初始化。' }] };
     }
     const sessionId = createSessionId();
@@ -112,7 +119,7 @@ server.tool(
     if (files) {
       session.files_touched = files.map(f => ({ path: f, change_type: 'minor_update' as const }));
     }
-    await saveSession(PROJECT_ROOT, session);
+    await saveSession(root, session);
     return {
       content: [{
         type: 'text',
