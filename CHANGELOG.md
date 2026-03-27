@@ -1,11 +1,21 @@
 # Changelog
 
+## [0.3.0] - 2026-03-27
+
+### Changed
+
+- MCP Server 无需手动配置项目路径，自动使用当前工作区
+- 支持 `npx vibe-inspector --mcp` 零安装启动 MCP Server
+
+### Removed
+
+- 移除独立 LLM 意图提取模块（不再需要额外 API Key，意图由 AI 自身通过 MCP/Skill 提交）
+
 ## [0.2.0] - 2026-03-26
 
 ### Added
 
 - MCP Server 模式：通过 stdio 暴露 5 个工具（timeline/topic/impact/detail/capture）
-- LLM 意图提取器：支持 OpenAI 和 Anthropic，从对话文本中提取结构化意图/决策/约束
 - 跨平台 polyglot hook 脚本（run-hook.cmd），支持 Windows Git Bash 和 WSL
 - enrich 和 capture 命令自动更新 bridge.json 桥接映射
 - inspector-mcp 可执行入口

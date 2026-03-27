@@ -109,24 +109,6 @@ inspector impact <file>       # 分析文件的影响点
 inspector capture -s "摘要"   # 手动捕获会话上下文
 ```
 
-## LLM 意图提取
-
-Inspector 支持使用 LLM 从对话文本中提取结构化意图。设置环境变量启用：
-
-```bash
-# OpenAI
-export OPENAI_API_KEY="sk-..."
-
-# 或 Anthropic
-export ANTHROPIC_API_KEY="sk-ant-..."
-
-# 可选：自定义模型和基础 URL
-export INSPECTOR_LLM_MODEL="gpt-4o-mini"
-export INSPECTOR_LLM_BASE_URL="https://api.openai.com"
-```
-
-未配置 API Key 时自动降级为模板提取，不影响基础功能。
-
 ## AI Skill
 
 作为 Plugin 安装后，Inspector 通过四个 Skill 为 AI 提供能力：

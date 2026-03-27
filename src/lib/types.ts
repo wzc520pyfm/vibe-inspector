@@ -2,11 +2,7 @@ export interface InspectorConfig {
   version: string;
   project_name: string;
   created_at: string;
-  llm?: {
-    provider: string;
-    model: string;
-    api_key_env: string;
-  };
+
 }
 
 export interface CommitMeta {
