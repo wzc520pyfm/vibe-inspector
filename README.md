@@ -180,7 +180,7 @@ export INSPECTOR_LLM_BASE_URL="https://api.openai.com"
 | 影响分析 | 无 | 无 | 无 | **影响点图谱** |
 | 接入方式 | CLI | CLI | CLI | **MCP Server + AI Plugin** |
 
-Vibe Inspector 与 [Harness Engineering](https://harness-engineering.ai/) 是互补关系，定位于其七层架构中第 2-4 层的可观测性基础设施。
+Vibe Inspector 定位于 [Harness Engineering](https://harness-engineering.ai/) 七层架构中第 2-4 层的可观测性基础设施。
 
 ## 参与贡献
 
