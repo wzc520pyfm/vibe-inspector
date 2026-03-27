@@ -1,15 +1,24 @@
 {
   "name": "vibe-inspector",
+  "version": "0.3.0",
   "description": "双轨制 AI 代码监察员 -- 让 AI 拥有可溯源的工程记忆",
-  "version": "0.1.0",
   "author": {
-    "name": "Vibe Inspector Team"
+    "name": "wzc520pyfm"
   },
-  "homepage": "https://github.com/vibe-inspector/vibe-inspector",
-  "repository": "https://github.com/vibe-inspector/vibe-inspector",
+  "homepage": "https://github.com/wzc520pyfm/vibe-inspector",
+  "repository": "https://github.com/wzc520pyfm/vibe-inspector",
   "license": "MIT",
   "keywords": [
     "inspector", "git", "traceability", "context",
     "impact-analysis", "memory", "ai-coding"
-  ]
+  ],
+  "skills": "./skills/",
+  "commands": "./commands/",
+  "hooks": "./hooks/hooks.json",
+  "mcpServers": {
+    "vibe-inspector": {
+      "command": "npx",
+      "args": ["-y", "vibe-inspector", "--mcp"]
+    }
+  }
 }

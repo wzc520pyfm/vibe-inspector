@@ -22,7 +22,7 @@ function resolveProjectRoot(): string {
 
 const server = new McpServer({
   name: 'vibe-inspector',
-  version: '0.1.0',
+  version: '0.3.0',
 });
 
 server.tool(

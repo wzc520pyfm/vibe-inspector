@@ -63,17 +63,23 @@ npm link
 
 无需配置项目路径，Inspector 自动使用当前工作区目录。配置后 AI 即获得 5 个工具：`inspector_timeline`、`inspector_topic`、`inspector_impact`、`inspector_detail`、`inspector_capture`。
 
-### 方式四：作为 Claude/Cursor Plugin（即将推出）
+### 方式四：作为 Claude Code Plugin
+
+在 Claude Code 中两步安装：
 
 ```bash
-# Claude Code（提交市场审核后可用）
-/plugin install vibe-inspector
+# 1. 添加插件市场（只需一次）
+/plugin marketplace add wzc520pyfm/vibe-inspector
 
-# Cursor（提交市场审核后可用）
-# 通过 Cursor 插件市场安装
+# 2. 安装插件
+/plugin install vibe-inspector@vibe-inspector-plugins
 ```
 
-Plugin 模式除 MCP 工具外，还提供 SessionStart hook（自动注入时间线）和四个 AI Skill。
+安装后即获得：
+- 4 个 AI Skill（awareness / commit / query / impact）
+- 2 个 Slash Command（`/inspect`、`/inspector-status`）
+- SessionStart Hook（会话开始时自动注入时间线概览）
+- MCP Server（5 个查询工具，需先 `npm publish` 后可用）
 
 ## 快速开始
 

@@ -36,7 +36,7 @@ const program = new Command();
 program
   .name('inspector')
   .description('Vibe Inspector -- 双轨制 AI 代码监察员')
-  .version('0.1.0');
+  .version('0.3.0');
 
 program
   .command('init')

@@ -1,18 +1,23 @@
 {
-  "name": "vibe-inspector",
-  "description": "双轨制 AI 代码监察员 -- 为 AI 提供可溯源的工程记忆，通过双轨制索引让 AI 感知项目的完整开发历程",
+  "name": "vibe-inspector-plugins",
   "owner": {
-    "name": "Vibe Inspector Team"
+    "name": "wzc520pyfm"
+  },
+  "metadata": {
+    "description": "Vibe Inspector -- 双轨制 AI 代码监察员，为 AI 提供可溯源的工程记忆"
   },
   "plugins": [
     {
       "name": "vibe-inspector",
-      "description": "双轨制 AI 代码监察员 -- 让 AI 拥有可溯源的工程记忆",
-      "version": "0.1.0",
       "source": "./",
+      "description": "双轨制 AI 代码监察员 -- 让 AI 拥有可溯源的工程记忆",
+      "version": "0.3.0",
       "author": {
-        "name": "Vibe Inspector Team"
-      }
+        "name": "wzc520pyfm"
+      },
+      "homepage": "https://github.com/wzc520pyfm/vibe-inspector",
+      "category": "development-workflows",
+      "tags": ["inspector", "git", "traceability", "ai-coding", "impact-analysis"]
     }
   ]
 }
