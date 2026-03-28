@@ -16,28 +16,29 @@ Vibe Inspector 通过双轨制索引解决这个问题：
 
 ## 安装
 
-### 方式一：npm 全局安装（推荐）
+### 方式一：Claude Code Plugin（推荐）
+
+在 Claude Code 中两步安装，开箱即用：
 
 ```bash
-npm install -g vibe-inspector
+# 1. 添加插件市场（只需一次）
+/plugin marketplace add wzc520pyfm/vibe-inspector
+
+# 2. 安装插件
+/plugin install vibe-inspector@vibe-inspector-plugins
 ```
 
-安装后即可在任何项目中使用 `inspector` 命令。
+安装后即获得：
+- 4 个 AI Skill — AI 自动感知项目历史、生成增强 commit、查询上下文、分析影响点
+- 2 个 Slash Command — `/inspect` 查询历史、`/inspector-status` 查看状态
+- SessionStart Hook — 每次对话自动注入项目时间线概览
+- MCP Server — 5 个查询工具供 AI 调用
 
-### 方式二：从源码安装
+### 方式二：MCP Server（Cursor / Claude Desktop）
 
-```bash
-git clone https://github.com/vibe-inspector/vibe-inspector.git
-cd vibe-inspector
-npm install && npm run build
-npm link
-```
+无需安装，直接在 AI 工具中配置。`npx` 自动下载运行。
 
-### 方式三：作为 MCP Server 接入 AI 工具
-
-无需全局安装，直接在 Cursor 或 Claude Desktop 中配置即可。`npx` 会自动下载并运行。
-
-**Cursor** (Settings > MCP Servers，添加一条)：
+**Cursor** (Settings > MCP Servers)：
 
 ```json
 {
@@ -63,23 +64,22 @@ npm link
 
 无需配置项目路径，Inspector 自动使用当前工作区目录。配置后 AI 即获得 5 个工具：`inspector_timeline`、`inspector_topic`、`inspector_impact`、`inspector_detail`、`inspector_capture`。
 
-### 方式四：作为 Claude Code Plugin
-
-在 Claude Code 中两步安装：
+### 方式三：npm 全局安装
 
 ```bash
-# 1. 添加插件市场（只需一次）
-/plugin marketplace add wzc520pyfm/vibe-inspector
-
-# 2. 安装插件
-/plugin install vibe-inspector@vibe-inspector-plugins
+npm install -g vibe-inspector
 ```
 
-安装后即获得：
-- 4 个 AI Skill（awareness / commit / query / impact）
-- 2 个 Slash Command（`/inspect`、`/inspector-status`）
-- SessionStart Hook（会话开始时自动注入时间线概览）
-- MCP Server（5 个查询工具，需先 `npm publish` 后可用）
+安装后可在任何项目中使用 `inspector` CLI 命令。
+
+### 方式四：从源码安装
+
+```bash
+git clone https://github.com/wzc520pyfm/vibe-inspector.git
+cd vibe-inspector
+npm install && npm run build
+npm link
+```
 
 ## 快速开始
 
@@ -171,7 +171,7 @@ Vibe Inspector 定位于 [Harness Engineering](https://harness-engineering.ai/) 
 欢迎 PR 和 Issue。开发指南：
 
 ```bash
-git clone https://github.com/vibe-inspector/vibe-inspector.git
+git clone https://github.com/wzc520pyfm/vibe-inspector.git
 cd vibe-inspector
 npm install
 npm run dev    # 监听模式编译
