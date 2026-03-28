@@ -39,7 +39,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/vibe-inspector/vibe-inspector"
+    "url": "https://github.com/wzc520pyfm/vibe-inspector"
   },
   "engines": {
     "node": ">=18.0.0"
