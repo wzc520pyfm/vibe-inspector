@@ -2,8 +2,9 @@
 
 import { Command } from 'commander';
 import { resolve } from 'node:path';
-import { readFile, writeFile, chmod } from 'node:fs/promises';
+import { readFile, writeFile, chmod, mkdir, access } from 'node:fs/promises';
 import { join } from 'node:path';
+import { execSync } from 'node:child_process';
 import {
   isInitialized,
   initializeInspectorDir,
@@ -36,7 +37,7 @@ const program = new Command();
 program
   .name('inspector')
   .description('Vibe Inspector -- 双轨制 AI 代码监察员')
-  .version('0.3.0');
+  .version('0.3.1');
 
 program
   .command('init')
@@ -54,11 +55,12 @@ program
     const config = await initializeInspectorDir(projectRoot, projectName);
 
     await installGitHook(projectRoot);
+    const hookStatus = await verifyGitHook(projectRoot);
 
     console.log(`Inspector 已初始化。`);
     console.log(`  项目: ${config.project_name}`);
     console.log(`  目录: .inspector/`);
-    console.log(`  Git hook: .git/hooks/post-commit`);
+    console.log(`  Git hook: ${hookStatus}`);
   });
 
 program
@@ -293,6 +295,8 @@ program
       }
       await saveBridge(projectRoot, bridge);
 
+      await rebuildTimeline(projectRoot);
+
       console.log(`已增强提交: ${meta.commit_hash.substring(0, 7)}`);
       console.log(`  意图: ${meta.intent.summary}`);
       console.log(`  类别: ${meta.intent.category}`);
@@ -305,20 +309,78 @@ program
     }
   });
 
+async function verifyGitHook(projectRoot: string): Promise<string> {
+  const hookPath = join(projectRoot, '.git', 'hooks', 'post-commit');
+
+  try {
+    await access(hookPath);
+  } catch {
+    return '未安装（.git/hooks 目录不存在，可能不是 Git 仓库）';
+  }
+
+  const content = await readFile(hookPath, 'utf-8');
+  if (!content.includes('inspector enrich')) {
+    return '已安装但未包含 inspector enrich（可能被其他工具覆盖）';
+  }
+
+  let inspectorFound = false;
+  try {
+    execSync('command -v inspector', { stdio: 'ignore' });
+    inspectorFound = true;
+  } catch {
+    try {
+      await access(join(projectRoot, 'node_modules', '.bin', 'inspector'));
+      inspectorFound = true;
+    } catch {
+      try {
+        execSync('command -v npx', { stdio: 'ignore' });
+        inspectorFound = true;
+      } catch {
+        // none found
+      }
+    }
+  }
+
+  if (!inspectorFound) {
+    return '已安装但 inspector 命令不可达（不在 PATH、node_modules 和 npx 中均未找到）';
+  }
+
+  return '已安装 ✓（.git/hooks/post-commit）';
+}
+
 async function installGitHook(projectRoot: string): Promise<void> {
   const hookPath = join(projectRoot, '.git', 'hooks', 'post-commit');
   const hookContent = `#!/bin/sh
 # Vibe Inspector post-commit hook
 # Automatically enriches commits with Inspector metadata
 
+INSPECTOR_LOG=".inspector/hook.log"
+
+run_enrich() {
+  echo "[$(date '+%Y-%m-%d %H:%M:%S')] post-commit hook triggered" >> "$INSPECTOR_LOG"
+  "$@" >> "$INSPECTOR_LOG" 2>&1
+  EXIT_CODE=$?
+  if [ $EXIT_CODE -ne 0 ]; then
+    echo "[$(date '+%Y-%m-%d %H:%M:%S')] enrich failed (exit $EXIT_CODE), command: $*" >> "$INSPECTOR_LOG"
+  fi
+  return $EXIT_CODE
+}
+
 if command -v inspector >/dev/null 2>&1; then
-  inspector enrich 2>/dev/null || true
+  run_enrich inspector enrich || true
 elif [ -f "./node_modules/.bin/inspector" ]; then
-  ./node_modules/.bin/inspector enrich 2>/dev/null || true
+  run_enrich ./node_modules/.bin/inspector enrich || true
+elif command -v npx >/dev/null 2>&1; then
+  run_enrich npx --yes vibe-inspector enrich || true
+else
+  mkdir -p .inspector
+  echo "[$(date '+%Y-%m-%d %H:%M:%S')] inspector not found (not in PATH, node_modules, or npx)" >> "$INSPECTOR_LOG"
 fi
 `;
 
   try {
+    const hooksDir = join(projectRoot, '.git', 'hooks');
+    await mkdir(hooksDir, { recursive: true });
     await writeFile(hookPath, hookContent, 'utf-8');
     await chmod(hookPath, 0o755);
   } catch {

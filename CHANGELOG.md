@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.3.1] - 2026-03-31
+
+### Fixed
+
+- post-commit hook 静默吞错问题：改为写日志到 `.inspector/hook.log`，附带时间戳
+- `enrich` 后不更新 `timeline.json` 的问题：每次 enrich 自动增量重建时间线
+
+### Added
+
+- post-commit hook 增加 `npx --yes vibe-inspector enrich` 作为第三回退路径
+- `inspector init` 完成后自动验证 hook 安装状态和 inspector 可达性
+
 ## [0.3.0] - 2026-03-27
 
 ### Changed

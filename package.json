@@ -1,6 +1,6 @@
 {
   "name": "vibe-inspector",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "双轨制 AI 代码监察员 -- 让 AI 拥有可溯源的工程记忆",
   "type": "module",
   "bin": {
