@@ -16,7 +16,28 @@ Vibe Inspector 通过双轨制索引解决这个问题：
 
 ## 安装
 
-### 方式一：Claude Code Plugin（推荐）
+### 方式一：一条命令安装（推荐，支持 Claude / Cursor / Codex）
+
+可直接一条命令完成安装与配置：
+
+```bash
+npx vibe-inspector install
+```
+
+安装器会自动：
+
+- 检测本机已安装的 AI 平台（Claude Code、Claude Desktop、Cursor、Codex CLI）
+- 为已检测平台写入 `vibe-inspector` MCP 配置
+- 初始化当前项目 `.inspector/` 并安装 Git post-commit hook
+
+可选参数：
+
+```bash
+npx vibe-inspector install --only claude-code,cursor
+npx vibe-inspector install --skip-project
+```
+
+### 方式二：Claude Code Plugin
 
 在 Claude Code 中两步安装，开箱即用：
 
@@ -29,12 +50,13 @@ Vibe Inspector 通过双轨制索引解决这个问题：
 ```
 
 安装后即获得：
+
 - 4 个 AI Skill — AI 自动感知项目历史、生成增强 commit、查询上下文、分析影响点
 - 2 个 Slash Command — `/inspect` 查询历史、`/inspector-status` 查看状态
 - SessionStart Hook — 每次对话自动注入项目时间线概览
 - MCP Server — 5 个查询工具供 AI 调用
 
-### 方式二：MCP Server（Cursor / Claude Desktop）
+### 方式三：MCP Server（Cursor / Claude Desktop / Codex）
 
 无需安装，直接在 AI 工具中配置。`npx` 自动下载运行。
 
@@ -64,7 +86,16 @@ Vibe Inspector 通过双轨制索引解决这个问题：
 
 无需配置项目路径，Inspector 自动使用当前工作区目录。配置后 AI 即获得 5 个工具：`inspector_timeline`、`inspector_topic`、`inspector_impact`、`inspector_detail`、`inspector_capture`。
 
-### 方式三：npm 全局安装
+**Codex CLI** (`~/.codex/config.toml`)：
+
+```toml
+[mcp_servers.vibe-inspector]
+command = "npx"
+args = ["-y", "vibe-inspector", "--mcp"]
+enabled = true
+```
+
+### 方式四：npm 全局安装
 
 ```bash
 npm install -g vibe-inspector
@@ -72,7 +103,7 @@ npm install -g vibe-inspector
 
 安装后可在任何项目中使用 `inspector` CLI 命令。
 
-### 方式四：从源码安装
+### 方式五：从源码安装
 
 ```bash
 git clone https://github.com/wzc520pyfm/vibe-inspector.git
@@ -119,24 +150,28 @@ inspector capture -s "摘要"   # 手动捕获会话上下文
 
 作为 Plugin 安装后，Inspector 通过四个 Skill 为 AI 提供能力：
 
-| Skill | 触发时机 | 用途 |
-|-------|----------|------|
-| `inspector-awareness` | 会话开始 | 定义何时查询 Inspector |
-| `inspector-commit` | 生成 commit | 增强型 commit message + trailers |
-| `inspector-query` | 需要历史上下文 | 时间线和主题查询，渐进式深入 |
-| `inspector-impact` | 修改代码前 | 影响点分析，防止遗漏牵连 |
+
+| Skill                 | 触发时机      | 用途                            |
+| --------------------- | --------- | ----------------------------- |
+| `inspector-awareness` | 会话开始      | 定义何时查询 Inspector              |
+| `inspector-commit`    | 生成 commit | 增强型 commit message + trailers |
+| `inspector-query`     | 需要历史上下文   | 时间线和主题查询，渐进式深入                |
+| `inspector-impact`    | 修改代码前     | 影响点分析，防止遗漏牵连                  |
+
 
 ## MCP 工具
 
 作为 MCP Server 运行时，暴露以下工具：
 
-| 工具 | 用途 |
-|------|------|
-| `inspector_timeline` | 项目时间线概览 |
-| `inspector_topic` | 按主题查询历史决策 |
-| `inspector_impact` | 文件影响点分析 |
-| `inspector_detail` | 读取完整的会话/commit 记录 |
-| `inspector_capture` | 捕获当前会话上下文 |
+
+| 工具                   | 用途                |
+| -------------------- | ----------------- |
+| `inspector_timeline` | 项目时间线概览           |
+| `inspector_topic`    | 按主题查询历史决策         |
+| `inspector_impact`   | 文件影响点分析           |
+| `inspector_detail`   | 读取完整的会话/commit 记录 |
+| `inspector_capture`  | 捕获当前会话上下文         |
+
 
 ## 数据存储
 
@@ -156,13 +191,15 @@ inspector capture -s "摘要"   # 手动捕获会话上下文
 
 ## 与其他工具的关系
 
-| 维度 | Oobo | g4a | Entire | Vibe Inspector |
-|------|------|-----|--------|----------------|
-| 记录内容 | 统计元数据 | 推理链 | 会话快照 | 意图+决策+影响关系 |
-| 服务对象 | 人类 | 人类+AI | 人类 | **AI 优先** |
-| 索引能力 | 无 | 关键词搜索 | 检查点列表 | **分层索引+渐进式披露** |
-| 影响分析 | 无 | 无 | 无 | **影响点图谱** |
-| 接入方式 | CLI | CLI | CLI | **MCP Server + AI Plugin** |
+
+| 维度   | Oobo  | g4a   | Entire | Vibe Inspector             |
+| ---- | ----- | ----- | ------ | -------------------------- |
+| 记录内容 | 统计元数据 | 推理链   | 会话快照   | 意图+决策+影响关系                 |
+| 服务对象 | 人类    | 人类+AI | 人类     | **AI 优先**                  |
+| 索引能力 | 无     | 关键词搜索 | 检查点列表  | **分层索引+渐进式披露**             |
+| 影响分析 | 无     | 无     | 无      | **影响点图谱**                  |
+| 接入方式 | CLI   | CLI   | CLI    | **MCP Server + AI Plugin** |
+
 
 Vibe Inspector 定位于 [Harness Engineering](https://harness-engineering.ai/) 七层架构中第 2-4 层的可观测性基础设施。
 

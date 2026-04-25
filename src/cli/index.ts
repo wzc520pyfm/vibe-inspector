@@ -5,6 +5,7 @@ import { resolve } from 'node:path';
 import { readFile, writeFile, chmod, mkdir, access } from 'node:fs/promises';
 import { join } from 'node:path';
 import { execSync } from 'node:child_process';
+import { runInstall } from './install.js';
 import {
   isInitialized,
   initializeInspectorDir,
@@ -38,6 +39,18 @@ program
   .name('inspector')
   .description('Vibe Inspector -- 双轨制 AI 代码监察员')
   .version('0.3.1');
+
+program
+  .command('install')
+  .description('一条命令安装并配置主流 AI 平台集成')
+  .option('--only <platforms>', '仅配置指定平台，逗号分隔: claude-code,claude-desktop,cursor,codex')
+  .option('--skip-project', '跳过当前项目初始化，仅写入平台 MCP 配置')
+  .action(async (options) => {
+    await runInstall({
+      only: options.only,
+      skipProject: options.skipProject,
+    });
+  });
 
 program
   .command('init')
