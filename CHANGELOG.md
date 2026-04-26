@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.4.0] - 2026-04-26
+
+### Changed
+
+- **BREAKING**: 时间线、主题、影响点与 commit 详情改为 **从 Git 历史按需计算**（`src/lib/git-query.ts`），不再写入 `.inspector/commits/`、`.inspector/index/` 等预计算文件。
+- SessionStart hook 改为执行 `npx vibe-inspector timeline --ai`，不再读取 `timeline.json`。
+
+### Removed
+
+- **BREAKING**: CLI 命令 `init`、`enrich`、`rebuild`；`npx vibe-inspector install` 不再初始化项目或安装 post-commit hook。
+- 删除 `index-builder`、`impact`（持久化图谱）、`query`（读盘索引）模块；`store` 仅保留会话读写。
+
+### Added
+
+- `ensureSessionStorage`：首次 `capture` / `inspector_capture` 时创建 `.inspector/sessions/` 与 `.inspector/.gitignore`（忽略 `hook.log`）。
+
 ## [0.3.1] - 2026-03-31
 
 ### Fixed
