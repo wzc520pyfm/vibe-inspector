@@ -4,16 +4,15 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { z } from 'zod';
 import {
-  isInitialized,
-  queryTimeline,
+  computeTimeline,
   formatTimelineForAI,
-  queryTopic,
-  queryImpact,
-  queryDetail,
+  computeTopicIndex,
+  computeImpactForFile,
+  computeDetail,
+  listDistinctTopicNames,
   createSessionId,
   createEmptySession,
   saveSession,
-  listTopics,
 } from '../lib/index.js';
 
 function resolveProjectRoot(): string {
@@ -22,38 +21,35 @@ function resolveProjectRoot(): string {
 
 const server = new McpServer({
   name: 'vibe-inspector',
-  version: '0.3.0',
+  version: '0.3.2',
 });
 
 server.tool(
   'inspector_timeline',
-  'Query project development timeline overview. Returns monthly summaries, key decisions count, and active constraints. Use at session start to understand project history.',
+  'Query project development timeline overview. Returns monthly summaries, key decisions count, and active constraints. Use at session start to understand project history. Data is computed from Git history on demand.',
   { period: z.string().optional().describe('Filter by time period, e.g. "2026-03"') },
   async ({ period }) => {
     const root = resolveProjectRoot();
-    if (!(await isInitialized(root))) {
-      return { content: [{ type: 'text', text: 'Inspector 未初始化。运行 `inspector init` 开始。' }] };
+    try {
+      const timeline = await computeTimeline(root, period);
+      return { content: [{ type: 'text', text: formatTimelineForAI(timeline) }] };
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : String(e);
+      return { content: [{ type: 'text', text: `Timeline failed: ${msg}` }] };
     }
-    const timeline = await queryTimeline(root, period);
-    return { content: [{ type: 'text', text: formatTimelineForAI(timeline) }] };
   },
 );
 
 server.tool(
   'inspector_topic',
-  'Query topic index for a specific domain or file. Returns historical decisions, failed attempts, constraints, and milestones related to the topic.',
+  'Query topic index for a specific domain or file. Returns historical decisions and milestones related to the topic. Data is computed from Git history and saved sessions on demand.',
   { topic: z.string().describe('Topic name (e.g. "auth") or file path (e.g. "src/auth/login.ts")') },
   async ({ topic }) => {
     const root = resolveProjectRoot();
-    if (!(await isInitialized(root))) {
-      return { content: [{ type: 'text', text: 'Inspector 未初始化。' }] };
-    }
-    const result = await queryTopic(root, topic);
+    const result = await computeTopicIndex(root, topic);
     if (!result) {
-      const topics = await listTopics(root);
-      const hint = topics.length > 0
-        ? `可用主题: ${topics.join(', ')}`
-        : '暂无主题索引。';
+      const names = await listDistinctTopicNames(root);
+      const hint = names.length > 0 ? `可用主题/目录片段: ${names.join(', ')}` : '暂无匹配记录。';
       return { content: [{ type: 'text', text: `未找到主题: ${topic}\n${hint}` }] };
     }
     return { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }] };
@@ -62,28 +58,22 @@ server.tool(
 
 server.tool(
   'inspector_impact',
-  'Analyze impact points for a file before modification. Returns co-change files, active constraints, failed attempt memories, and risk level. ALWAYS use before modifying code.',
+  'Analyze impact points for a file before modification. Returns co-change files, active constraints, and risk level. Data is computed from Git history on demand.',
   { file: z.string().describe('File path to analyze, e.g. "src/auth/login.ts"') },
   async ({ file }) => {
     const root = resolveProjectRoot();
-    if (!(await isInitialized(root))) {
-      return { content: [{ type: 'text', text: 'Inspector 未初始化。' }] };
-    }
-    const result = await queryImpact(root, file);
+    const result = await computeImpactForFile(root, file);
     return { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }] };
   },
 );
 
 server.tool(
   'inspector_detail',
-  'Read full record for a session or commit. Use when topic index summaries are insufficient and you need complete context about a decision or change.',
+  'Read full record for a session or commit. Use when summaries are insufficient. Commits are resolved from Git; sessions are read from .inspector/sessions/.',
   { ref: z.string().describe('Reference: session ID, commit hash, or path like "sessions/abc123.json"') },
   async ({ ref }) => {
     const root = resolveProjectRoot();
-    if (!(await isInitialized(root))) {
-      return { content: [{ type: 'text', text: 'Inspector 未初始化。' }] };
-    }
-    const result = await queryDetail(root, ref);
+    const result = await computeDetail(root, ref);
     if (!result) {
       return { content: [{ type: 'text', text: `未找到记录: ${ref}` }] };
     }
@@ -93,7 +83,7 @@ server.tool(
 
 server.tool(
   'inspector_capture',
-  'Capture current session context. Saves intent, decisions, and constraints from the current AI conversation for future reference.',
+  'Capture current session context. Saves intent, decisions, and constraints from the current AI conversation under .inspector/sessions/ for team sharing.',
   {
     summary: z.string().describe('One-line summary of what this session accomplished'),
     motivation: z.string().optional().describe('Why this work was needed'),
@@ -103,9 +93,6 @@ server.tool(
   },
   async ({ summary, motivation, decisions, constraints, files }) => {
     const root = resolveProjectRoot();
-    if (!(await isInitialized(root))) {
-      return { content: [{ type: 'text', text: 'Inspector 未初始化。' }] };
-    }
     const sessionId = createSessionId();
     const session = createEmptySession(sessionId);
     session.intent.summary = summary;
@@ -123,7 +110,7 @@ server.tool(
     return {
       content: [{
         type: 'text',
-        text: `会话已捕获: ${sessionId}\n摘要: ${summary}`,
+        text: `会话已捕获: ${sessionId}\n摘要: ${summary}\n（已写入 .inspector/sessions/${sessionId}.json，可纳入 Git 与团队共享）`,
       }],
     };
   },

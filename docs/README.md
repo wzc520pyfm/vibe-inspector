@@ -9,7 +9,7 @@
 | ------------------------------------------------------------------------------ | -------- | -------------------------------------- |
 | [README.md](../README.md)                                                      | English  | Project overview, install, quick start |
 | [README.zh-CN.md](../README.zh-CN.md)                                          | 简体中文     | 同上（中文版）                                |
-| [design/vibe-inspector-architecture.md](design/vibe-inspector-architecture.md) | 简体中文     | 架构与设计说明                                |
+| [design/vibe-inspector-architecture.md](design/vibe-inspector-architecture.md) | 简体中文     | 架构与设计说明（含早期「预计算索引」方案，与当前按需 Git 实现可能不完全一致） |
 | [CHANGELOG.md](../CHANGELOG.md)                                                | Mixed    | Release notes                          |
 
 

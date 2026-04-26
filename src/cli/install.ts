@@ -1,11 +1,7 @@
-import { access, mkdir, readFile, writeFile, chmod } from 'node:fs/promises';
+import { access, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { execSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { homedir, platform } from 'node:os';
-import {
-  initializeInspectorDir,
-  isInitialized,
-} from '../lib/index.js';
 
 type PlatformId = 'claude-code' | 'claude-desktop' | 'cursor' | 'codex';
 
@@ -14,12 +10,10 @@ type PlatformDetection = {
   name: string;
   detected: boolean;
   configPath: string;
-  reason?: string;
 };
 
 type InstallOptions = {
   only?: string;
-  skipProject?: boolean;
 };
 
 const MCP_ENTRY = {
@@ -70,7 +64,7 @@ async function detectPlatforms(): Promise<PlatformDetection[]> {
   const cursorPath = join(home, '.cursor', 'mcp.json');
   const codexPath = join(home, '.codex', 'config.toml');
 
-  const results: PlatformDetection[] = [
+  return [
     {
       id: 'claude-code',
       name: 'Claude Code',
@@ -96,8 +90,6 @@ async function detectPlatforms(): Promise<PlatformDetection[]> {
       configPath: codexPath,
     },
   ];
-
-  return results;
 }
 
 async function upsertJsonMcpConfig(configPath: string): Promise<'created' | 'updated' | 'skipped'> {
@@ -148,42 +140,6 @@ async function upsertCodexConfig(configPath: string): Promise<'created' | 'updat
   return 'updated';
 }
 
-async function installGitHook(projectRoot: string): Promise<void> {
-  const hookPath = join(projectRoot, '.git', 'hooks', 'post-commit');
-  const hookContent = `#!/bin/sh
-# Vibe Inspector post-commit hook
-# Automatically enriches commits with Inspector metadata
-
-INSPECTOR_LOG=".inspector/hook.log"
-
-run_enrich() {
-  echo "[$(date '+%Y-%m-%d %H:%M:%S')] post-commit hook triggered" >> "$INSPECTOR_LOG"
-  "$@" >> "$INSPECTOR_LOG" 2>&1
-  EXIT_CODE=$?
-  if [ $EXIT_CODE -ne 0 ]; then
-    echo "[$(date '+%Y-%m-%d %H:%M:%S')] enrich failed (exit $EXIT_CODE), command: $*" >> "$INSPECTOR_LOG"
-  fi
-  return $EXIT_CODE
-}
-
-if command -v inspector >/dev/null 2>&1; then
-  run_enrich inspector enrich || true
-elif [ -f "./node_modules/.bin/inspector" ]; then
-  run_enrich ./node_modules/.bin/inspector enrich || true
-elif command -v npx >/dev/null 2>&1; then
-  run_enrich npx --yes vibe-inspector enrich || true
-else
-  mkdir -p .inspector
-  echo "[$(date '+%Y-%m-%d %H:%M:%S')] inspector not found (not in PATH, node_modules, or npx)" >> "$INSPECTOR_LOG"
-fi
-`;
-
-  const hooksDir = join(projectRoot, '.git', 'hooks');
-  await mkdir(hooksDir, { recursive: true });
-  await writeFile(hookPath, hookContent, 'utf-8');
-  await chmod(hookPath, 0o755);
-}
-
 function parseOnlyOptions(only?: string): Set<PlatformId> | null {
   if (!only) {
     return null;
@@ -197,8 +153,8 @@ export async function runInstall(options: InstallOptions): Promise<void> {
   const detections = await detectPlatforms();
   const targets = detections.filter(p => !selected || selected.has(p.id));
 
-  console.log('Vibe Inspector Installer v0.3.1');
-  console.log('================================\n');
+  console.log('Vibe Inspector Installer');
+  console.log('========================\n');
   console.log('Detecting AI platforms...');
   for (const p of targets) {
     if (p.detected) {
@@ -234,20 +190,6 @@ export async function runInstall(options: InstallOptions): Promise<void> {
     }
   }
 
-  if (!options.skipProject) {
-    console.log('\nInitializing project...');
-    const projectRoot = process.cwd();
-    if (await isInitialized(projectRoot)) {
-      console.log('  [==] Inspector already initialized in this project');
-    } else {
-      const projectName = projectRoot.split('/').pop() || 'unnamed';
-      await initializeInspectorDir(projectRoot, projectName);
-      await installGitHook(projectRoot);
-      console.log('  [ok] .inspector/ created');
-      console.log('  [ok] Git hook installed');
-    }
-  }
-
   if (configuredCount === 0) {
     console.log('\nNo platform was newly configured. You can still configure MCP manually:');
     console.log('  - Claude/Cursor JSON: {"mcpServers":{"vibe-inspector":{"command":"npx","args":["-y","vibe-inspector","--mcp"]}}}');
@@ -255,7 +197,7 @@ export async function runInstall(options: InstallOptions): Promise<void> {
   }
 
   console.log('\nDone. Restart your AI tools to load the new MCP config.');
-  console.log('\nTip: Use "npx vibe-inspector <command>" to run CLI commands in any project.');
-  console.log('     For example: npx vibe-inspector init / rebuild / timeline / impact <file>');
-  console.log('     Or install globally for a shorter alias: npm install -g vibe-inspector');
+  console.log('\nTip: Timeline / impact / topic are computed from Git on demand via MCP tools.');
+  console.log('     CLI: npx vibe-inspector timeline | topic <name> | impact <file>');
+  console.log('     Sessions (team-shared): npx vibe-inspector capture  or  inspector_capture MCP');
 }

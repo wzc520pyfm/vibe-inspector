@@ -4,6 +4,14 @@
 
 ---
 
+## 0. 与当前实现的关系（重要）
+
+当前代码实现已演进为：**MCP / CLI 从 Git 历史按需计算** 时间线、主题与文件影响点；**不再**默认写入 `.inspector/commits/`、`.inspector/index/*.json`，也**不再**依赖 post-commit `enrich` 与 `inspector rebuild`。团队可选地仅将 **`.inspector/sessions/`** 纳入版本控制以共享 AI 会话记忆。
+
+本文档下文仍保留「预计算索引 + Git hook」的原始设计叙述，便于理解产品愿景与历史决策；阅读时请以 README 与 `src/lib/git-query.ts` 为准对照。
+
+---
+
 ## 1. 愿景与定位
 
 ### 1.1 问题陈述
@@ -748,7 +756,7 @@ vibe-inspector/
 │   ├── process.js               # 处理层实现（意图提取、commit增强）
 │   ├── query.js                 # 查询层实现
 │   ├── impact.js                # 影响分析器
-│   └── index-builder.js         # 索引构建器
+│   └── git-query.js             # 从 Git / 会话按需聚合查询（实现演进后）
 ├── package.json
 ├── README.md
 ├── LICENSE

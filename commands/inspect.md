@@ -5,17 +5,20 @@ description: "查询项目的 Inspector 监察数据"
 
 # /inspect
 
-查询 Vibe Inspector 的监察数据。
+查询 Vibe Inspector 的监察数据（时间线、主题、影响点由 **Git 实时计算**；会话数据在 `.inspector/sessions/`）。
 
 ## 用法
 
-- `/inspect timeline` - 查看项目时间线概览
-- `/inspect topic <name>` - 查看特定主题的历史索引
-- `/inspect impact <file>` - 分析文件的影响点
-- `/inspect status` - 查看 Inspector 状态
+建议通过终端在项目根目录执行（与 MCP 使用相同逻辑）：
 
-## 执行方式
+- `/inspect timeline` — 提示用户运行：`npx vibe-inspector timeline` 或 `npx vibe-inspector timeline --ai`
+- `/inspect topic <name>` — `npx vibe-inspector topic <name>`
+- `/inspect impact <file>` — `npx vibe-inspector impact <file>`
+- `/inspect status` — `npx vibe-inspector status`
 
-根据用户的请求，读取对应的 `.inspector/` 目录下的 JSON 文件，解析后以结构化格式呈现给用户。
+或在支持 MCP 的环境中直接调用 `inspector_timeline` / `inspector_topic` / `inspector_impact` 工具。
 
-如果 `.inspector/` 目录不存在，提示用户运行 `inspector init` 初始化。
+## 说明
+
+- 不要求仓库内存在 `.inspector/index/timeline.json` 等文件。
+- 若需持久化本次对话的决策与约束，使用 `inspector_capture` MCP 或 `npx vibe-inspector capture`。

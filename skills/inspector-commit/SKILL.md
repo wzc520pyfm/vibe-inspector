@@ -1,78 +1,49 @@
 ---
 name: inspector-commit
-description: "生成 AI commit 时使用。结合当前对话上下文生成增强型 commit message，附加 Inspector trailers 和 sidecar 元数据。"
+description: "生成 AI commit 时使用。结合对话上下文写出有意义的 Conventional Commits，并附加 Inspector trailers（意图与影响）。"
 ---
 
 # Inspector 增强型 Commit
 
-在 AI 驱动的编码中，commit message 不应只是 diff 的机械概括。它应当记录意图、决策和约束，供未来的 AI 查阅。
+Commit message 应记录**为什么**改、**影响哪些关键路径**，便于他人与未来的 AI 理解；详细共变关系由 **`inspector_impact`** 等 MCP 从 Git 按需计算，无需手写 sidecar JSON。
 
-## 当你准备 Commit 时
+## 准备 Commit 时
 
 ### 1. 回顾对话上下文
 
-在生成 commit message 前，回顾当前对话中：
-- 本次修改的**核心意图**是什么（不是"改了什么"，而是"为什么改"）
-- 做了哪些**决策**（选择了方案 A 而非方案 B，原因是什么）
-- 发现了哪些**约束**（未来修改时必须遵守的规则）
+- 本次修改的**核心意图**（不是 diff 复述）
+- **决策**（为何选 A 不选 B）
+- **约束**（后续必须遵守的规则）
 
-### 2. 生成增强型 Commit Message
+### 2. Commit message 格式
 
-使用 Conventional Commits 格式，并附加 Inspector trailers：
+使用 Conventional Commits，并在正文或 footer 中加入 Inspector trailers（按需选用）：
 
 ```
 <type>(<scope>): <简短描述>
 
-<详细说明：为什么做这个修改，考虑了什么>
+<详细说明：动机与权衡>
 
-Inspector-Session: <当前会话 ID>
-Inspector-Intent: <一句话意图摘要>
-Inspector-Impact: <受影响的关键文件，逗号分隔>
-Inspector-Constraint: <发现或遵守的约束 ID>
+Inspector-Session: <可选：会话 ID 或留空>
+Inspector-Intent: <一句话意图>
+Inspector-Impact: <关键受影响文件，逗号分隔>
+Inspector-Constraint: <可选：约束简述或 ID>
 ```
 
-### 3. 创建 Sidecar 元数据
+### 3. 会话级记忆（可选）
 
-在 `.inspector/commits/<hash>.json` 中创建详细元数据文件：
+若本次对话有应跨会话保留的决策或约束，在 commit 前后调用 **`inspector_capture`**，将摘要写入 `.inspector/sessions/`（可纳入 Git 与团队共享）。
 
-```json
-{
-  "commit_hash": "<hash>",
-  "timestamp": "<ISO 时间>",
-  "session_id": "<会话 ID>",
-  "intent": {
-    "summary": "意图摘要",
-    "motivation": "为什么需要这个修改",
-    "category": "feature|fix|refactor|docs|test|chore"
-  },
-  "impact": {
-    "files_changed": ["file1.ts", "file2.ts"],
-    "cochange_candidates": ["可能需要一起修改的文件"],
-    "constraints_applied": ["遵守的约束 ID"]
-  },
-  "context_refs": {
-    "decisions": ["决策引用"],
-    "related_commits": ["相关 commit hash"],
-    "failed_attempts": ["失败尝试引用"]
-  }
-}
-```
-
-### 4. 更新桥接映射
-
-在 `.inspector/index/bridge.json` 中添加本次 commit hash 与 session ID 的映射。
-
-## Trailer 字段说明
+## Trailer 说明
 
 | Trailer | 用途 |
 |---------|------|
-| Inspector-Session | 产生此 commit 的 AI 对话会话 ID |
-| Inspector-Intent | 一句话描述修改的核心意图 |
-| Inspector-Impact | 受此修改影响的关键文件列表 |
-| Inspector-Constraint | 本次 commit 遵守或发现的约束 |
+| Inspector-Session | 关联的 AI 会话标识（若有） |
+| Inspector-Intent | 一句话意图 |
+| Inspector-Impact | 关键受影响文件列表 |
+| Inspector-Constraint | 本次遵守或新发现的约束 |
 
 ## 注意事项
 
-- Intent 应当描述"为什么"而非"做了什么"。Diff 已经记录了做了什么。
-- 如果本次修改是因为历史约束的要求，在 Constraint 中引用它。
-- 如果本次修改与之前失败的尝试相关，在 context_refs.failed_attempts 中记录。
+- Intent 写「为什么」，不要重复 diff 已表达的内容。
+- 不必创建 `.inspector/commits/<hash>.json` 或修改 `bridge.json`；历史索引由工具从 Git 计算。

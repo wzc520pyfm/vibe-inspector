@@ -1,10 +1,3 @@
-export interface InspectorConfig {
-  version: string;
-  project_name: string;
-  created_at: string;
-
-}
-
 export interface CommitMeta {
   commit_hash: string;
   timestamp: string;
@@ -111,11 +104,6 @@ export interface ImpactGraph {
   generated_at: string;
   nodes: Record<string, ImpactNode>;
   constraints: Record<string, ConstraintInfo>;
-}
-
-export interface BridgeMap {
-  commit_to_sessions: Record<string, string[]>;
-  session_to_commits: Record<string, string[]>;
 }
 
 export interface ImpactQueryResult {
