@@ -255,4 +255,7 @@ export async function runInstall(options: InstallOptions): Promise<void> {
   }
 
   console.log('\nDone. Restart your AI tools to load the new MCP config.');
+  console.log('\nTip: Use "npx vibe-inspector <command>" to run CLI commands in any project.');
+  console.log('     For example: npx vibe-inspector init / rebuild / timeline / impact <file>');
+  console.log('     Or install globally for a shorter alias: npm install -g vibe-inspector');
 }

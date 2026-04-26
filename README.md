@@ -106,36 +106,40 @@ npm link
 
 ## Quick start
 
+> All commands below use `npx vibe-inspector` so they work without a global install.
+> If you prefer a shorter alias, run `npm install -g vibe-inspector` first, then use `inspector` directly.
+
 ### 1. Initialize the project
 
 ```bash
 cd your-project
-inspector init
+npx vibe-inspector init
 ```
 
 Creates `.inspector/` and installs the Git post-commit hook.
+(This step is not needed if you already ran `npx vibe-inspector install` in the project.)
 
 ### 2. Backfill history
 
 ```bash
-inspector rebuild
+npx vibe-inspector rebuild
 ```
 
 Rebuilds commit metadata, impact graph, and indexes from Git history.
 
 ### 3. Day-to-day
 
-After each `git commit`, the post-commit hook runs `inspector enrich`.
+After each `git commit`, the post-commit hook runs `inspector enrich` automatically.
 
 ### 4. Inspect data
 
 ```bash
-inspector status
-inspector timeline
-inspector timeline --ai
-inspector topic <name>
-inspector impact <file>
-inspector capture -s "summary"
+npx vibe-inspector status
+npx vibe-inspector timeline
+npx vibe-inspector timeline --ai
+npx vibe-inspector topic <name>
+npx vibe-inspector impact <file>
+npx vibe-inspector capture -s "summary"
 ```
 
 ## AI Skills

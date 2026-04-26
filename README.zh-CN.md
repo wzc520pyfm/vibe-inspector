@@ -116,19 +116,23 @@ npm link
 
 ## 快速开始
 
+> 以下命令统一使用 `npx vibe-inspector`，无需全局安装即可运行。
+> 如果你希望直接使用 `inspector` 短命令，请先执行 `npm install -g vibe-inspector`。
+
 ### 1. 初始化项目
 
 ```bash
 cd your-project
-inspector init
+npx vibe-inspector init
 ```
 
 这会创建 `.inspector/` 目录并安装 Git post-commit hook。
+（如果已在项目中执行过 `npx vibe-inspector install`，此步可跳过。）
 
 ### 2. 自动增强已有历史
 
 ```bash
-inspector rebuild
+npx vibe-inspector rebuild
 ```
 
 从 Git 历史中回溯构建 commit 元数据、影响点图谱和时间线索引。
@@ -140,12 +144,12 @@ inspector rebuild
 ### 4. 查看监察数据
 
 ```bash
-inspector status              # 查看监察状态
-inspector timeline            # 查看时间线概览
-inspector timeline --ai       # AI 友好格式
-inspector topic <name>        # 查看特定主题索引
-inspector impact <file>       # 分析文件的影响点
-inspector capture -s "摘要"   # 手动捕获会话上下文
+npx vibe-inspector status              # 查看监察状态
+npx vibe-inspector timeline            # 查看时间线概览
+npx vibe-inspector timeline --ai       # AI 友好格式
+npx vibe-inspector topic <name>        # 查看特定主题索引
+npx vibe-inspector impact <file>       # 分析文件的影响点
+npx vibe-inspector capture -s "摘要"   # 手动捕获会话上下文
 ```
 
 ## AI Skill
