@@ -16,6 +16,7 @@
     ".claude-plugin/",
     ".cursor-plugin/",
     "README.md",
+    "README.zh-CN.md",
     "LICENSE",
     "CHANGELOG.md"
   ],

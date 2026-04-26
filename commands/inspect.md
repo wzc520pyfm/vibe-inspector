@@ -1,7 +1,7 @@
 ---
-name: inspect
+
+## name: inspect
 description: "查询项目的 Inspector 监察数据"
----
 
 # /inspect
 

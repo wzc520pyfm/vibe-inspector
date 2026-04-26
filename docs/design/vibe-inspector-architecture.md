@@ -76,13 +76,15 @@ Entire 将 AI 会话捕获为 Git 检查点（checkpoint），通过 shadow bran
 
 **Vibe Inspector 的差异化**
 
-| 维度 | Oobo | g4a | Entire | Vibe Inspector |
-|------|------|-----|--------|----------------|
-| 记录内容 | 统计元数据 | 推理链 | 会话快照 | 意图+决策+影响关系 |
-| 服务对象 | 人类 | 人类+AI | 人类 | **AI 优先** |
-| 索引能力 | 无 | 关键词搜索 | 检查点列表 | **分层索引+渐进式披露** |
-| 影响分析 | 无 | 无 | 无 | **影响点图谱** |
+
+| 维度   | Oobo   | g4a    | Entire | Vibe Inspector         |
+| ---- | ------ | ------ | ------ | ---------------------- |
+| 记录内容 | 统计元数据  | 推理链    | 会话快照   | 意图+决策+影响关系             |
+| 服务对象 | 人类     | 人类+AI  | 人类     | **AI 优先**              |
+| 索引能力 | 无      | 关键词搜索  | 检查点列表  | **分层索引+渐进式披露**         |
+| 影响分析 | 无      | 无      | 无      | **影响点图谱**              |
 | 分发方式 | CLI 工具 | CLI 工具 | CLI 工具 | **AI 原生 Skill/Plugin** |
+
 
 核心差异可以用一句话概括：**Oobo/g4a/Entire 是"为人类记录 AI 做了什么"的工具；Vibe Inspector 是"让 AI 自己知道项目经历了什么"的系统。**
 
@@ -99,6 +101,7 @@ Vibe Inspector 采用双轨制架构，两轨各有明确职责，在关键节�
 Git 是天然的代码监察者，但它的 commit message 依赖书写者的表达能力。在 AI 驱动编码的背景下，AI 书写的 commit 应当结合当时的对话上下文，生成准确的代码改动记录。
 
 第一轨的职责：
+
 - 在 AI 产生 commit 时，自动提取当前对话中的意图、约束、决策，融入 commit 元数据
 - 分析 commit 的 diff，结合历史记录构建影响点图谱
 - 为未来的 AI 提供"我改了文件 X，哪些历史改动和决策与此相关"的查询能力
@@ -110,6 +113,7 @@ Git 是天然的代码监察者，但它的 commit message 依赖书写者的表
 AI 对话中包含大量"不体现在代码中但极其重要"的信息：被否决的方案、用户的隐含约束、技术权衡的讨论、架构决策的理由。这些信息如果随着对话窗口关闭而消失，就永远丢失了。
 
 第二轨的职责：
+
 - 捕获 AI 对话会话的完整上下文
 - 从中提取结构化的意图摘要、决策记录、约束条件
 - 构建可搜索的时间线索引，供 AI 按需读取
@@ -119,6 +123,7 @@ AI 对话中包含大量"不体现在代码中但极其重要"的信息：被否
 **双轨交汇点**
 
 两轨通过以下机制桥接：
+
 - **commit hash ↔ session ID 映射**：每个增强型 commit 记录产生它的对话会话 ID；每个会话摘要记录它产生的 commit hash 列表。
 - **时间线对齐**：两轨共享统一的时间戳，支持"某个时间点前后发生了什么"的联合查询。
 - **影响点交叉引用**：第一轨的影响点图谱可以引用第二轨的对话记录作为"为什么"的证据。
@@ -248,6 +253,7 @@ Inspector-Constraint: login-register-error-format-consistency
 ```
 
 Trailers 的优势：
+
 - 随 Git 历史永久保存，不可能与 commit 脱节
 - `git log --format` 可以直接查询
 - 不增加额外的存储依赖
@@ -293,7 +299,8 @@ Trailers 的优势：
 **为什么选择 Trailers + Sidecar 而非纯 Git Notes**
 
 Git Notes 看似是完美的选择（附加在 commit 上的独立存储），但存在实际问题：
-- Notes 不随 `git clone` 默认同步，需要额外配置 `git fetch origin refs/notes/*:refs/notes/*`
+
+- Notes 不随 `git clone` 默认同步，需要额外配置 `git fetch origin refs/notes/*:refs/notes/`*
 - Notes 的合并策略复杂，多人协作时容易冲突
 - Notes 不支持结构化数据的高效查询
 
@@ -396,6 +403,7 @@ Trailers 保证核心元数据永远跟随 commit；Sidecar 文件提供详细�
 ### 3.3 桥接映射
 
 commit hash 与 session ID 的双向映射存储在各自的记录中：
+
 - commit 元数据中有 `session_id` 字段
 - session 记录中有 `commits_produced` 字段
 
@@ -513,6 +521,7 @@ commit hash 与 session ID 的双向映射存储在各自的记录中：
 输出：增强型 commit 元数据（Trailers + Sidecar JSON）
 
 处理流程：
+
 1. 解析 diff，提取变更的文件列表和变更类型（新增/修改/删除/重构）
 2. 如果有对话上下文，用 LLM 从对话中提取与本次 commit 相关的意图、决策和约束
 3. 生成 Trailers（用 `git commit --amend` 追加，或在 commit 前通过 `prepare-commit-msg` hook 注入）
@@ -525,6 +534,7 @@ commit hash 与 session ID 的双向映射存储在各自的记录中：
 输出：结构化的 session 元数据（见 2.4 节的意图提取模型）
 
 处理流程：
+
 1. 用 LLM 分析对话文本，提取意图、决策、约束、涉及文件
 2. 生成 session JSON 文件
 3. 更新时间线索引和主题索引
@@ -537,6 +547,7 @@ LLM 调用策略：意图提取使用项目中已配置的 LLM（尊重用户的
 输出：更新后的影响点图谱
 
 处理流程：
+
 1. 计算文件共变关系（历史上一起修改的文件对及其频率）
 2. 从 session 记录中提取显式约束和关联
 3. 合并到影响点图谱
@@ -804,6 +815,7 @@ vibe-inspector/
 ```
 
 `session-start` hook 的职责：
+
 1. 检查当前目录是否是已初始化的 Inspector 项目（`.inspector/` 存在）
 2. 如果是，读取 `timeline.json` 并输出为上下文注入
 3. 如果不是，静默退出
@@ -820,6 +832,7 @@ description: "会话开始时自动加载。定义 AI 何时应查询 Inspector�
 ```
 
 此 Skill 是核心调度器，指导 AI 在以下时机调用其他 Inspector Skill：
+
 - 准备修改文件时 → 调用 inspector-impact
 - 面临技术决策时 → 调用 inspector-query
 - 生成 commit 时 → 调用 inspector-commit
@@ -835,6 +848,7 @@ description: "生成 AI commit 时使用。结合当前对话上下文生成增�
 ```
 
 此 Skill 在 AI 准备执行 `git commit` 时触发，指导 AI：
+
 1. 回顾当前对话中与本次 commit 相关的意图和决策
 2. 生成包含 Inspector trailers 的 commit message
 3. 创建 sidecar JSON 元数据文件
@@ -850,6 +864,7 @@ description: "需要了解项目历史决策和上下文时使用。提供时间
 ```
 
 此 Skill 指导 AI 如何高效地利用 Inspector 的索引系统：
+
 1. 先查看时间线概览（如果尚未注入）
 2. 根据当前任务确定相关主题
 3. 加载主题索引
@@ -865,6 +880,7 @@ description: "修改代码前使用。分析目标文件的影响点图谱，返
 ```
 
 此 Skill 是影响点分析的前端，指导 AI：
+
 1. 在修改文件前调用影响分析
 2. 审视返回的共变文件、约束和失败记忆
 3. 将影响分析结果纳入修改计划
@@ -890,6 +906,7 @@ inspector init
 ```
 
 此命令将：
+
 1. 创建 `.inspector/` 目录及其子目录结构
 2. 安装 Git hooks（`post-commit`）
 3. 生成初始的 `config.json`
@@ -910,6 +927,7 @@ inspector init
 **目标**：实现 commit 增强的最小可用版本。
 
 **范围**：
+
 - `inspector init` 命令：创建 `.inspector/` 目录，安装 Git hook
 - `post-commit` hook：在 commit 后调用 Commit 增强器
 - Commit 增强器（基础版）：基于 diff + message 生成 sidecar JSON，不依赖对话上下文
@@ -923,6 +941,7 @@ inspector init
 **目标**：实现对话上下文的捕获和索引。
 
 **范围**：
+
 - 会话监听器：通过 Hook 机制在会话结束时触发
 - 意图提取器（LLM 版）：从对话文本中提取结构化意图
 - Session 存储：`.inspector/sessions/` 目录中的 JSON 文件
@@ -937,6 +956,7 @@ inspector init
 **目标**：连通两轨数据，实现影响点图谱。
 
 **范围**：
+
 - 桥接映射：commit hash ↔ session ID 的双向索引
 - 共变分析器：基于 Git 历史计算文件共变关系
 - 影响点图谱构建和增量更新
@@ -949,6 +969,7 @@ inspector init
 **目标**：完成 Plugin 化，进入 Claude 官方市场。
 
 **范围**：
+
 - 完整的 `.claude-plugin/`、`.cursor-plugin/` 配置
 - Hook 脚本跨平台兼容（macOS/Linux/Windows）
 - MCP Server 模式（供非 Plugin 环境使用）
@@ -966,24 +987,29 @@ inspector init
 
 ## 附录 A: 技术选型建议
 
-| 组件 | 建议技术 | 理由 |
-|------|----------|------|
-| 核心语言 | TypeScript (Node.js) | 与 Claude Plugin/Cursor Plugin 生态一致，superpowers 即此方案 |
-| CLI 框架 | Commander.js 或 yargs | 轻量、成熟 |
-| LLM 调用 | AI SDK (Vercel) 或直接 HTTP | 支持多模型切换 |
-| 存储 | JSON 文件 (.inspector/) | 零依赖，随 Git 同步 |
-| Git 操作 | simple-git 或 isomorphic-git | Node.js 中的 Git 操作库 |
-| 索引查询 | 内存加载 JSON + 简单过滤 | 索引文件体积小，不需要数据库 |
+
+| 组件     | 建议技术                        | 理由                                                  |
+| ------ | --------------------------- | --------------------------------------------------- |
+| 核心语言   | TypeScript (Node.js)        | 与 Claude Plugin/Cursor Plugin 生态一致，superpowers 即此方案 |
+| CLI 框架 | Commander.js 或 yargs        | 轻量、成熟                                               |
+| LLM 调用 | AI SDK (Vercel) 或直接 HTTP    | 支持多模型切换                                             |
+| 存储     | JSON 文件 (.inspector/)       | 零依赖，随 Git 同步                                        |
+| Git 操作 | simple-git 或 isomorphic-git | Node.js 中的 Git 操作库                                  |
+| 索引查询   | 内存加载 JSON + 简单过滤            | 索引文件体积小，不需要数据库                                      |
+
 
 ## 附录 B: 名词表
 
-| 术语 | 定义 |
-|------|------|
-| Inspector | Vibe Inspector 的简称 |
-| 第一轨 / Git 增强轨 | 基于 Git commit 的增强元数据记录系统 |
-| 第二轨 / 对话上下文轨 | 基于 AI 对话会话的信息记录和索引系统 |
-| Sidecar 文件 | 与 commit 对应的详细 JSON 元数据文件 |
-| 影响点图谱 | 记录文件间共变关系、约束和历史决策的关联图 |
-| 渐进式披露 | 先提供索引摘要，AI 按需深入读取完整记录的策略 |
-| 桥接映射 | commit hash 与 session ID 之间的双向关联 |
-| 意图提取 | 从 AI 对话原文中提炼结构化的意图/决策/约束 |
+
+| 术语            | 定义                               |
+| ------------- | -------------------------------- |
+| Inspector     | Vibe Inspector 的简称               |
+| 第一轨 / Git 增强轨 | 基于 Git commit 的增强元数据记录系统         |
+| 第二轨 / 对话上下文轨  | 基于 AI 对话会话的信息记录和索引系统             |
+| Sidecar 文件    | 与 commit 对应的详细 JSON 元数据文件        |
+| 影响点图谱         | 记录文件间共变关系、约束和历史决策的关联图            |
+| 渐进式披露         | 先提供索引摘要，AI 按需深入读取完整记录的策略         |
+| 桥接映射          | commit hash 与 session ID 之间的双向关联 |
+| 意图提取          | 从 AI 对话原文中提炼结构化的意图/决策/约束         |
+
+
