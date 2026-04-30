@@ -200,4 +200,6 @@ export async function runInstall(options: InstallOptions): Promise<void> {
   console.log('\nTip: Timeline / impact / topic are computed from Git on demand via MCP tools.');
   console.log('     CLI: npx vibe-inspector timeline | topic <name> | impact <file>');
   console.log('     Sessions (team-shared): npx vibe-inspector capture  or  inspector_capture MCP');
+  console.log('\nGit: If an older Inspector wrote .git/hooks/post-commit (runs enrich on every commit), remove it:');
+  console.log('     npx vibe-inspector uninstall-hook');
 }

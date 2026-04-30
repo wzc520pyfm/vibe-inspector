@@ -32,6 +32,12 @@ The installer will:
 npx vibe-inspector install --only claude-code,cursor
 ```
 
+**Upgraded from an older Inspector?** Releases before 0.4 wrote `inspector enrich` into `.git/hooks/post-commit`. Current `install` only updates MCP config and does **not** remove that hook, so commits may still trigger enrich. From each repo root, run once:
+
+```bash
+npx vibe-inspector uninstall-hook
+```
+
 ### Option 2: Claude Code plugin
 
 In Claude Code:

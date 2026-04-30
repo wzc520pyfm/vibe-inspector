@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
 import { readFileSync } from 'node:fs';
+import { readFile, unlink, access } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Command } from 'commander';
@@ -34,6 +35,33 @@ program
   .option('--only <platforms>', '仅配置指定平台，逗号分隔: claude-code,claude-desktop,cursor,codex')
   .action(async (options) => {
     await runInstall({ only: options.only });
+  });
+
+program
+  .command('uninstall-hook')
+  .description('移除本仓库中由旧版 Vibe Inspector 安装的 Git post-commit hook（当前版本不再使用 hook）')
+  .action(async () => {
+    const projectRoot = process.cwd();
+    const hookPath = join(projectRoot, '.git', 'hooks', 'post-commit');
+    try {
+      await access(hookPath);
+    } catch {
+      console.log('未找到 .git/hooks/post-commit，无需处理。');
+      return;
+    }
+    const content = await readFile(hookPath, 'utf-8');
+    const looksLikeVibeInspector =
+      content.includes('Vibe Inspector post-commit hook') ||
+      (content.includes('INSPECTOR_LOG') &&
+        (content.includes('inspector enrich') || content.includes('vibe-inspector enrich')));
+    if (!looksLikeVibeInspector) {
+      console.log('当前 post-commit 脚本不包含 Vibe Inspector 的典型内容，未自动删除。');
+      console.log(`请手动检查: ${hookPath}`);
+      return;
+    }
+    await unlink(hookPath);
+    console.log('已删除 .git/hooks/post-commit（旧版 Vibe Inspector 安装的脚本）。');
+    console.log('若你曾在同一文件中合并过其他工具的 hook，请从备份或 git 历史中恢复并手动编辑。');
   });
 
 program

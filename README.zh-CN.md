@@ -32,6 +32,12 @@ npx vibe-inspector install
 npx vibe-inspector install --only claude-code,cursor
 ```
 
+**从旧版升级？** 0.4 之前的版本会在 `.git/hooks/post-commit` 里写入 `inspector enrich`；现在的 `install` 只配置 MCP，**不会**自动删掉旧 hook，因此 commit 后仍可能跑 enrich。在每个仓库根目录执行一次即可移除：
+
+```bash
+npx vibe-inspector uninstall-hook
+```
+
 ### 方式二：Claude Code Plugin
 
 ```bash

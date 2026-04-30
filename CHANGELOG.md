@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.1] - 2026-04-26
+
+### Added
+
+- CLI `uninstall-hook`：删除旧版在仓库中安装的 `post-commit`（识别 `Vibe Inspector` / `inspector enrich` / `vibe-inspector enrich` 脚本）。
+- `install` 结束时提示：若仍存在旧 hook，可运行 `npx vibe-inspector uninstall-hook`。
+
 ## [0.4.0] - 2026-04-26
 
 ### Changed
